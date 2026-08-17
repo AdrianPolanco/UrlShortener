@@ -1,0 +1,6 @@
+@UrlShortener.Auth_HostAddress = http://localhost:5276
+
+GET {{UrlShortener.Auth_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

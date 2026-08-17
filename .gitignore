@@ -1,0 +1,81 @@
+## ---------------------------------------------------------------------------
+## .NET (Auth, Redirect, and any future .NET services)
+## ---------------------------------------------------------------------------
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.dbmdl
+*.pdb
+*.cache
+
+# Visual Studio / Rider
+.vs/
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.iml
+
+# Build output
+[Dd]ebug/
+[Rr]elease/
+publish/
+artifacts/
+
+## ---------------------------------------------------------------------------
+## Python / uv (Shortening, Key Generation, Analytics Consumer, Analytics API)
+## ---------------------------------------------------------------------------
+__pycache__/
+*.py[oc]
+*.pyd
+build/
+dist/
+wheels/
+*.egg-info/
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+
+# Test / coverage / type-checker caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+## ---------------------------------------------------------------------------
+## Angular / Node (frontend client)
+## ---------------------------------------------------------------------------
+node_modules/
+dist/
+.angular/
+npm-debug.log*
+yarn-error.log*
+
+## ---------------------------------------------------------------------------
+## Docker / infra runtime data
+## ---------------------------------------------------------------------------
+# Bind-mounted persistent volumes created by docker compose at runtime
+infra/**/data/
+
+## ---------------------------------------------------------------------------
+## OS / editor cruft
+## ---------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.bak
+*.swp
+
+## ---------------------------------------------------------------------------
+## Secrets
+## ---------------------------------------------------------------------------
+# .env is intentionally tracked (learning project, dev-only non-secret values).
+# Ignore any local overrides so they don't get committed by accident.
+.env.local
+.env.*.local

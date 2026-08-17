@@ -1,0 +1,63 @@
+_format_version: "3.0"
+_transform: true
+
+# Services run on the host during local development, not in this compose
+# stack, so upstreams point at host.docker.internal (mapped via
+# extra_hosts: host-gateway on the kong service).
+
+services:
+  - name: auth-service
+    url: http://host.docker.internal:5276
+    routes:
+      - name: auth-route
+        paths:
+          - /auth
+        strip_path: true
+
+  - name: shortening-service
+    url: http://host.docker.internal:8010
+    routes:
+      - name: shortening-route
+        paths:
+          - /api/urls
+        strip_path: true
+    plugins:
+      # Disabled until Auth Service issues JWTs with a matching `iss` claim.
+      # Uncomment to require a valid bearer token on this route.
+      # - name: jwt
+
+  - name: analytics-api
+    url: http://host.docker.internal:8020
+    routes:
+      - name: analytics-route
+        paths:
+          - /api/analytics
+        strip_path: true
+    plugins:
+      # - name: jwt
+
+  - name: redirect-service
+    url: http://host.docker.internal:5151
+    routes:
+      - name: redirect-catchall-route
+        paths:
+          - /
+        strip_path: false
+
+# Dev-only JWT consumer. Kong validates the token's `iss` against this
+# consumer's registered credential; Auth Service must sign with the same
+# key/secret once the `jwt` plugin above is enabled.
+consumers:
+  - username: urlshortener-dev
+    jwt_secrets:
+      - key: urlshortener-auth
+        algorithm: HS256
+        secret: urlshortener_dev_jwt_secret_change_me
+
+plugins:
+  - name: prometheus
+    config:
+      status_code_metrics: true
+      latency_metrics: true
+      bandwidth_metrics: true
+      upstream_health_metrics: true

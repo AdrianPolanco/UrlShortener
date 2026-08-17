@@ -1,0 +1,19 @@
+[project]
+name = "urlshortener-analytics"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Adrian Saul Polanco Ferrer", email = "C-APolanco@banreservas.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "confluent-kafka>=2.15.0",
+]
+
+[project.scripts]
+urlshortener-analytics = "urlshortener_analytics:main"
+
+[build-system]
+requires = ["uv_build>=0.12.5,<0.13.0"]
+build-backend = "uv_build"
