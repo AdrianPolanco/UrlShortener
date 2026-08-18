@@ -15,6 +15,7 @@ using OpenTelemetry.Logs;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
 using Serilog;
+using UrlShortener.Auth.Constants;
 using UrlShortener.Auth.Contracts;
 using UrlShortener.Auth.ExceptionHandler;
 using UrlShortener.Auth.Services;
@@ -26,7 +27,7 @@ public static class DependencyInjection
     {
         services.AddApiVersioning(options =>
         {
-            //options.DefaultApiVersion = new ApiVersion(1);
+            options.DefaultApiVersion = new ApiVersion(ApiRoutes.CurrentVersion);
             options.ReportApiVersions = true;
             options.AssumeDefaultVersionWhenUnspecified = true;
             options.ApiVersionReader = ApiVersionReader.Combine(
@@ -79,7 +80,7 @@ public static class DependencyInjection
         Sdk.SetDefaultTextMapPropagator(new TraceContextPropagator());
         services.AddSingleton(sp => new ActivitySource(serviceName));
         services.AddSingleton(sp => new Meter(serviceName));
-
+        
         services.AddLogging(configuration).AddOpenTelemetry()
             .WithTracing(tracing =>
             {
@@ -102,14 +103,14 @@ public static class DependencyInjection
                     .AddRuntimeInstrumentation()
                     .AddSqlClientInstrumentation()
                     .AddAspNetCoreInstrumentation();
-
+                
                 metrics.AddOtlpExporter(exportOptions =>
                 {
                     exportOptions.Endpoint = new Uri("http://localhost:4317");
                     exportOptions.Protocol = OtlpExportProtocol.Grpc;
                 });
             });
-
+        
         return services;
     }
     public static IServiceCollection AddUtils(this IServiceCollection services)
@@ -138,7 +139,7 @@ public static class DependencyInjection
         return services;
     }
 
-    private static IServiceCollection AddLogging(this IServiceCollection services,
+    private static IServiceCollection AddLogging(this IServiceCollection services, 
     IConfiguration configuration)
     {
         services.AddSerilog((lcServices, lc) =>

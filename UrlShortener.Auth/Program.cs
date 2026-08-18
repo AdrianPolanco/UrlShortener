@@ -1,5 +1,7 @@
+using Asp.Versioning;
 using Serilog;
 using Serilog.Events;
+using UrlShortener.Auth.Constants;
 
 Log.Logger = new LoggerConfiguration().CreateBootstrapLogger();
 
@@ -12,6 +14,7 @@ try{
     builder.Services
         .AddUtils()
         .AddEndpoints(typeof(Program).Assembly)
+        .AddApiVersioning()
         .AddObservability(builder.Configuration)
         .AddServices()
         .AddOptions()
@@ -46,9 +49,19 @@ try{
 
             return elapsed > 1000 ? LogEventLevel.Warning : LogEventLevel.Information;
         };
-    });
+    }); 
 
     app.UseHttpsRedirection();
+
+    var versionSet = app.NewApiVersionSet()
+        .HasApiVersion(new ApiVersion(ApiRoutes.CurrentVersion))
+        .Build();
+
+    var authGroup = app
+        .MapGroup(ApiRoutes.AuthGroup)
+        .WithApiVersionSet(versionSet);
+
+    app.MapEndpoints(authGroup);
 
     app.Run();
 }

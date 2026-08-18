@@ -11,8 +11,8 @@ services:
     routes:
       - name: auth-route
         paths:
-          - /auth
-        strip_path: true
+          - ~/api/v\d+/auth
+        strip_path: false
 
   - name: shortening-service
     url: http://host.docker.internal:8010

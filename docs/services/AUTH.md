@@ -12,9 +12,17 @@ Kong is responsible for JWT validation.
 Backend services remain responsible for their own domain authorization.
 ---
 
+## API Versioning
+
+Endpoints are versioned by URL segment: `/api/v{version}/auth/...`. The
+current version is `v1`. A request can alternatively pin a version via the
+`X-Api-Version` header; the URL segment takes precedence when both are
+present. Responses include an `api-supported-versions` header listing the
+versions available on that route.
+
 ## Endpoints
 
-POST /auth/register
+POST /api/v1/auth/register
 Content-Type: application/json
 Request:
 
@@ -77,7 +85,7 @@ Errors:
 }
 ```
 
-POST /auth/login
+POST /api/v1/auth/login
 Content-Type: application/json
 
 Requests: 
@@ -128,7 +136,7 @@ Errors:
 }
 ```
 
-POST /auth/refresh
+POST /api/v1/auth/refresh
 Content-Type: application/json
 
 Requests:

@@ -1,9 +1,5 @@
-using System.Diagnostics;
-using Asp.Versioning;
-using Asp.Versioning.Builder;
-using Grpc.Core;
 using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Mvc;
+using UrlShortener.Auth.Constants;
 using UrlShortener.Auth.Constants.Errors;
 using UrlShortener.Auth.Contracts;
 using UrlShortener.Auth.Services.Interfaces;
@@ -14,13 +10,7 @@ public class RegisterUserEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        ApiVersionSet apiVersionSet = app.NewApiVersionSet()
-            .HasApiVersion(new ApiVersion(1))
-            //.HasApiVersion(new ApiVersion(2))
-            .ReportApiVersions()
-            .Build();
-
-        app.MapPost("/register",
+        app.MapPost(ApiRoutes.Auth.Register,
         async Task<
                 Results<Created<Result<string>>,
                 BadRequest<Result<string>>,
@@ -31,16 +21,17 @@ public class RegisterUserEndpoint : IEndpoint
         {
             var result = await authService.RegisterAsync(request, cancellationToken);
 
-            if(result.IsSuccess) return TypedResults.Created("/auth/login", result);
+            // No Location target yet: there is no GET-by-id user resource or
+            // /login endpoint to point to. Add one once either exists.
+            if(result.IsSuccess) return TypedResults.Created((string?)null, result);
 
             if(result.Errors.Any(e => e.Code == ErrorCodes.UserRegistry.USER_ALREADY_EXISTING))
                 return TypedResults.Conflict(result);
 
             return TypedResults.BadRequest(result);
         })
-            .WithApiVersionSet(apiVersionSet)
-            .MapToApiVersion(1)
-            .WithTags("Users")
+            .MapToApiVersion(ApiRoutes.CurrentVersion)
+            .WithTags("Auth")
             .WithSummary("Register user")
             .WithDescription("Registers a user in the database after validating the data and enables the login with that user.")
             .Produces<Result<string>>(StatusCodes.Status201Created)

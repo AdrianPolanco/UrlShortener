@@ -46,7 +46,7 @@ host-run services via `host.docker.internal`:
 
 | Path            | Upstream            |
 | ---------------- | -------------------- |
-| `/auth/*`        | Auth (host `5276`)   |
+| `/api/v{n}/auth/*` | Auth (host `5276`)   |
 | `/api/urls/*`     | Shortening (host `8010`) |
 | `/api/analytics/*`| Analytics API (host `8020`) |
 | `/*` (catch-all) | Redirect (host `5151`) |
