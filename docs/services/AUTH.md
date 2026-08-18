@@ -22,14 +22,24 @@ Request:
 
 ```json
 {
-  "username": "user",
+  "name": "user",
   "email": "user@example.com",
   "password": "..."
 }
 ```
 Responses: 
 
-Success:  204 No Content
+Success:  201 Created
+
+```json
+{
+  "errors": [],
+  "isSuccess": true,
+  "data": {
+    "email": "..."
+  }
+}
+```
 
 Errors:
 
@@ -42,6 +52,7 @@ Errors:
         "description": "The password must have at least an uppercase and lowercase character, numbers, special characters and 8 character length."
     }
   ],
+  "isSuccess": false,
   "data": null
 }
 ```
@@ -61,6 +72,7 @@ Errors:
         "value": "user@example.com"
     }
   ],
+  "isSuccess": false,
   "data": null
 }
 ```
@@ -85,9 +97,14 @@ Success:
 ```json
 {
   "errors": [],
+  "isSuccess": true,
   "data": {
     "accessToken": "...",
-    "refreshToken": "...",
+    "refreshToken": {
+      "token": "...",
+      "expiresIn": "...",
+      "createdAt" "..."
+    },
     "tokenType": "Bearer",
     "expiresIn": 3600
   }
@@ -106,6 +123,7 @@ Errors:
         "value": "user"
     }
   ],
+  "isSuccess": false,
   "data": null
 }
 ```
@@ -129,6 +147,7 @@ Success:
 ```json
 {
   "errors": [],
+  "isSuccess": true,
   "data": {
     "accessToken": "...",
     "refreshToken": "...",
@@ -150,6 +169,7 @@ Errors:
         "value": "user"
     }
   ],
+  "isSuccess": false,
   "data": null
 }
 ```

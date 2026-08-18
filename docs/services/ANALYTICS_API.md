@@ -32,6 +32,7 @@ Success:
 ```json
 {
   "errors": [],
+  "isSuccess": true,
   "data": {
     "shortCode": "abc123",
     "totalClicks": 15243
@@ -50,6 +51,7 @@ Success:
 ```json
 {
   "errors": [],
+  "isSuccess": true,
   "data": {
     "shortCode": "abc123",
     "clicks": []
@@ -71,6 +73,7 @@ The request does not contain a valid authenticated identity.
       "value": null
     }
   ],
+  "isSuccess": false,
   "data": null
 }
 ```
@@ -88,6 +91,7 @@ The authenticated user is not authorized to access analytics for the requested s
       "value": null
     }
   ],
+  "isSuccess": false,
   "data": null
 }
 ```
@@ -105,6 +109,7 @@ The requested short URL does not exist.
       "value": "abc123"
     }
   ],
+  "isSuccess": false,
   "data": null
 }
 ```

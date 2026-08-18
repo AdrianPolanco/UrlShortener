@@ -30,6 +30,7 @@ Errors:
       "value": "abc123"
     }
   ],
+  "isSuccess": false,
   "data": null
 }
 ```
@@ -44,6 +45,7 @@ Errors:
       "value": null
     }
   ],
+  "isSuccess": false,
   "data": null
 }
 ```

@@ -26,6 +26,7 @@ Success:
 ```json
 {
     "errors": [],
+    "isSuccess": true,
     "data": {
         "shortCode": "abc123",
         "shortUrl": "https://example.com/abc123",
@@ -46,6 +47,7 @@ Responses:
       "value": "https://example.com/long/path"
     }
   ],
+  "isSuccess": false,
   "data": null
 }
 ```
@@ -59,6 +61,7 @@ Responses:
       "value": null
     }
   ],
+  "isSuccess": false,
   "data": null
 }
 ```
@@ -73,6 +76,7 @@ Responses:
       "value": null
     }
   ],
+  "isSuccess": false,
   "data": null
 }
 ```

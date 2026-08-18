@@ -73,9 +73,10 @@ Thumbs.db
 *.swp
 
 ## ---------------------------------------------------------------------------
-## Secrets
+## Public and private keys
 ## ---------------------------------------------------------------------------
 # .env is intentionally tracked (learning project, dev-only non-secret values).
 # Ignore any local overrides so they don't get committed by accident.
-.env.local
-.env.*.local
+*.pem
+
+
