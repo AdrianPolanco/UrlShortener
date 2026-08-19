@@ -17,27 +17,30 @@ public class RegisterUserValidator : AbstractValidator<RegisterUserRequest>
 
         RuleFor(r => r.Name)
             .NotEmpty()
-            .MinimumLength(1)
             .WithErrorCode(ErrorCodes.UserRegistry.NAME_REQUIRED)
-            .WithName(r => $"The name is required.");
+            .WithMessage("The name is required.");
 
         RuleFor(x => x.Password)
             .NotEmpty()
+            .WithErrorCode(ErrorCodes.UserRegistry.PASSWORD_REQUIRED)
+            .WithMessage("The password is required.")
             .MinimumLength(8)
             .WithErrorCode(ErrorCodes.UserRegistry.PASSWORD_MINIMUM_LENGTH_NOT_MET)
+            .WithMessage("The password must have at least 8 characters.")
             .MaximumLength(50)
             .WithErrorCode(ErrorCodes.UserRegistry.PASSWORD_MAXIMUM_LENGTH_EXCEDEED)
+            .WithMessage("The password provided exceeds the maximum of 50 characters.")
             .Matches("[a-z]")
                 .WithErrorCode(ErrorCodes.UserRegistry.PASSWORD_LOWER_CASE_REQUIRED)
-                .WithMessage("La contraseña debe contener al menos una letra minúscula.")
+                .WithMessage("The password must have lowercase characters.")
             .Matches("[A-Z]")
                 .WithErrorCode(ErrorCodes.UserRegistry.PASSWORD_UPPER_CASE_REQUIRED)
-                .WithMessage("La contraseña debe contener al menos una letra mayúscula.")
+                .WithMessage("The password must have uppercase characters.")
             .Matches("[0-9]")
                 .WithErrorCode(ErrorCodes.UserRegistry.PASSWORD_NUMBERS_REQUIRED)
-                .WithMessage("La contraseña debe contener al menos un número.")
+                .WithMessage("The password must have at least one number.")
             .Matches(@"[^a-zA-Z0-9]")
                 .WithErrorCode(ErrorCodes.UserRegistry.PASSWORD_SPECIAL_CHARACTERS_REQUIRED)
-                .WithMessage("La contraseña debe contener al menos un carácter especial.");
+                .WithMessage("The password must have at least one special character.");
     }
 }

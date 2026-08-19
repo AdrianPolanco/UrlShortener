@@ -18,6 +18,7 @@ using Serilog;
 using UrlShortener.Auth.Constants;
 using UrlShortener.Auth.Contracts;
 using UrlShortener.Auth.ExceptionHandler;
+using UrlShortener.Auth.Features.RegisterUser;
 using UrlShortener.Auth.Services;
 using UrlShortener.Auth.Services.Interfaces;
 
@@ -146,7 +147,8 @@ public static class DependencyInjection
         {
             lc.ReadFrom.Configuration(configuration)
                 .ReadFrom.Services(lcServices)
-                .Enrich.WithUserClaims("user_id");
+                .Enrich.WithUserClaims("user_id")
+                .Destructure.ByTransforming<RegisterUserRequest>(r => new{ r.Name, Email = "**REDACTED-EMAIL**", Password = "**REDACTED-PASSWORD**"});
         });
 
         return services;

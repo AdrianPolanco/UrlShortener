@@ -14,9 +14,11 @@ public static class ErrorCodes
             PASSWORD_UPPER_CASE_REQUIRED,
             PASSWORD_NUMBERS_REQUIRED,
             PASSWORD_SPECIAL_CHARACTERS_REQUIRED,
-            USER_ALREADY_EXISTING
+            USER_ALREADY_EXISTING,
+            PASSWORD_REQUIRED
         ];
         public const string EMAIL_REQUIRED = "EMAIL_REQUIRED";
+        public const string PASSWORD_REQUIRED = "PASSWORD_REQUIRED";
         public const string INVALID_EMAIL = "INVALID_EMAIL";
         public const string NAME_REQUIRED = "NAME_REQUIRED";
         public const string PASSWORD_MINIMUM_LENGTH_NOT_MET = "PASSWORD_MINIMUM_LENGTH_NOT_MET";
