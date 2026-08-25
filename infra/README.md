@@ -62,6 +62,58 @@ Point each service's OTLP exporter at `http://localhost:4318` (HTTP) or
 Loki, and exposes metrics for Prometheus to scrape. All three are
 pre-wired as Grafana datasources — nothing to click through on first login.
 
+### .NET services: the shared contract
+
+`UrlShortener.Auth` and `UrlShortener.Redirect` each reference the
+`UrlShortener.ServiceDefaults` project, which owns the actual wiring
+(`AddDefaultObservability`) — traces, metrics, and logs, all tagged with the
+same resource so the three signals correlate by `service.name` in Grafana.
+Endpoint/protocol/sampling are configuration, not code — see each service's
+`appsettings.json` under `"OpenTelemetry"`; override the endpoint from a
+container with `OpenTelemetry__Endpoint` (`localhost` doesn't resolve to the
+collector inside Docker).
+
+Each service still owns what's genuinely its own:
+
+* Domain-specific tracing/metrics instrumentation (e.g. Auth adds Npgsql
+  tracing+metrics; Redirect will add Redis/Scylla/Kafka instrumentation once
+  it has a redirect path to instrument).
+* Its own span/event/metric name constants (`Constants/TelemetryNames.cs`)
+  and health checks (`AddHealthChecks()` + the shared
+  `MapDefaultHealthChecks()` for the `/health/live` and `/health/ready`
+  routes).
+
+This is duplicated by convention across services rather than centralized
+further, on purpose: the platform is polyglot (3 of 6 services are Python,
+where none of this C# code applies), and the two .NET services' dependencies
+already diverge enough (Postgres vs. Redis/Scylla/Redpanda) that forcing a
+single shared instrumentation surface would fight the grain more than it
+would help. Revisit this once there's a third .NET service.
+
+Health-check endpoints are excluded from tracing (see
+`ObservabilityDefaults.HealthPathPrefix`) so a liveness/readiness prober
+doesn't flood Tempo with single-span traces — nothing polls them in local
+dev today, but a Npgsql `SELECT 1` health check on `/health/ready` would
+still show up as an orphaned root span once something does.
+
+### Grafana correlation
+
+The Loki and Tempo datasources are provisioned with cross-links
+(`infra/grafana/provisioning/datasources/datasources.yaml`): a log line
+carries `trace_id`/`span_id` as structured metadata (from the Serilog OTLP
+sink's default `IncludedData`), which becomes a "View trace" link into
+Tempo; a Tempo span links back to its logs and to a Prometheus request-rate
+query, matched by `service.name`. Grafana's provisioning loader expands
+`${VAR}`-style placeholders against environment variables before storing a
+datasource — Grafana's own template placeholders in that same YAML
+(`${__value.raw}`, `$__tags`) must be escaped as `$${__value.raw}` /
+`$$__tags` or they get silently eaten. After editing this file, restart
+Grafana (`docker compose restart grafana`) — provisioning is only read on
+startup.
+
+Python services (Shortening, Key Generation, Analytics) have no
+instrumentation yet — none of them have any application code yet either.
+
 ## Credentials / versions
 
 Dev-only values live in `.env` at the repo root and are loaded automatically

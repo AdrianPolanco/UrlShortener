@@ -1,3 +1,5 @@
 <Solution>
   <Project Path="UrlShortener.Auth.csproj" />
+  <Project Path="../UrlShortener.ServiceDefaults/UrlShortener.ServiceDefaults.csproj" />
+  <Project Path="../UrlShortener.Auth.Tests/UrlShortener.Auth.Tests.csproj" />
 </Solution>

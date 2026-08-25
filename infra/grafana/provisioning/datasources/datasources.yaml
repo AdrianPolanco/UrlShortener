@@ -2,17 +2,58 @@ apiVersion: 1
 
 datasources:
   - name: Prometheus
+    uid: prometheus
     type: prometheus
     access: proxy
     url: http://prometheus:9090
     isDefault: true
 
   - name: Tempo
+    uid: tempo
     type: tempo
     access: proxy
     url: http://tempo:3200
+    jsonData:
+      # Trace -> logs: jump from a span to the log lines emitted for the same trace.
+      tracesToLogsV2:
+        datasourceUid: loki
+        spanStartTimeShift: '-5m'
+        spanEndTimeShift: '5m'
+        filterByTraceID: true
+        filterBySpanID: false
+        tags:
+          - key: service.name
+            value: service_name
+      # Trace -> metrics: jump from a span to this service's request-rate metrics.
+      tracesToMetrics:
+        datasourceUid: prometheus
+        tags:
+          - key: service.name
+            value: job
+        queries:
+          - name: Request rate
+            # $$ (not $): Grafana's provisioning loader expands ${VAR} against env vars
+            # before storing the datasource, so a single $ here gets eaten — $$ escapes
+            # to a literal $, which is what Grafana's own query templating needs to see.
+            query: 'sum(rate(http_server_request_duration_seconds_count{$$__tags}[5m]))'
+      nodeGraph:
+        enabled: true
 
   - name: Loki
+    uid: loki
     type: loki
     access: proxy
     url: http://loki:3100
+    jsonData:
+      # Logs -> trace: the Serilog OTLP sink attaches trace_id/span_id to every log
+      # record that has an active Activity (SerilogTracing.Sinks.OpenTelemetry's
+      # default IncludedData), which Loki keeps as per-entry structured metadata —
+      # matcherType "label" reads that the same way it reads an indexed label.
+      derivedFields:
+        - name: TraceID
+          matcherType: label
+          matcherRegex: trace_id
+          # $$ escapes to a literal $ — see the note on tracesToMetrics above.
+          url: '$${__value.raw}'
+          datasourceUid: tempo
+          urlDisplayLabel: 'View trace'

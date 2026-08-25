@@ -2,23 +2,30 @@ using Asp.Versioning;
 using Serilog;
 using Serilog.Events;
 using UrlShortener.Auth.Constants;
+using UrlShortener.Auth.Extensions;
+using UrlShortener.ServiceDefaults.Extensions;
+using UrlShortener.ServiceDefaults.Observability;
 
 Log.Logger = new LoggerConfiguration().CreateBootstrapLogger();
 
-try{
+try
+{
     Log.Information("Starting application...");
     var builder = WebApplication.CreateBuilder(args);
 
     // Add services to the container.
     // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+
     builder.Services
+        .AddJwtSigning()
+        .AddJwtVerification()
         .AddUtils()
         .AddEndpoints(typeof(Program).Assembly)
-        .AddApiVersioning()
-        .AddObservability(builder.Configuration)
+        .AddAuthApiVersioning()
+        .AddObservability(builder.Configuration, builder.Environment)
         .AddServices()
-        .AddOptions()
         .AddDatabase(builder.Configuration)
+        .AddHealth()
         .AddOpenApi();
 
     var app = builder.Build();
@@ -42,16 +49,23 @@ try{
 
         options.GetLevel = (httpContext, elapsed, ex) =>
         {
-            if (httpContext.Request.Path.StartsWithSegments("/health"))
+            if (httpContext.Request.Path.StartsWithSegments(ObservabilityDefaults.HealthPathPrefix))
             {
                 return LogEventLevel.Verbose;
             }
 
             return elapsed > 1000 ? LogEventLevel.Warning : LogEventLevel.Information;
         };
-    }); 
+    });
 
     app.UseHttpsRedirection();
+
+    // Registered by AddJwtVerification. Previously absent, which meant an [Authorize]
+    // attribute on any future endpoint would have silently done nothing.
+    app.UseAuthentication();
+    app.UseAuthorization();
+
+    app.MapDefaultHealthChecks();
 
     var versionSet = app.NewApiVersionSet()
         .HasApiVersion(new ApiVersion(ApiRoutes.CurrentVersion))
@@ -65,7 +79,7 @@ try{
 
     app.Run();
 }
-catch(Exception ex)
+catch (Exception ex)
 {
     Log.Fatal("Server terminated unexpectedly: {@Exception}", ex);
 }
@@ -73,3 +87,7 @@ finally
 {
     await Log.CloseAndFlushAsync();
 }
+
+// Exposes the top-level statements' generated Program class so
+// WebApplicationFactory<Program> can host this app in integration tests.
+public partial class Program { }

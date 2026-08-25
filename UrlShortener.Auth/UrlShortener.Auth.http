@@ -1,6 +1,22 @@
 @UrlShortener.Auth_HostAddress = http://localhost:5276
 
-GET {{UrlShortener.Auth_HostAddress}}/weatherforecast/
+GET {{UrlShortener.Auth_HostAddress}}/health/live
 Accept: application/json
+
+###
+
+GET {{UrlShortener.Auth_HostAddress}}/health/ready
+Accept: application/json
+
+###
+
+POST {{UrlShortener.Auth_HostAddress}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "name": "Ada Lovelace",
+  "email": "ada@example.com",
+  "password": "Str0ng!Pass"
+}
 
 ###

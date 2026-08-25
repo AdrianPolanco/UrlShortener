@@ -1,11 +1,12 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using UrlShortener.Auth.Constants;
-using UrlShortener.Auth.Constants.Errors;
 using UrlShortener.Auth.Contracts;
 using UrlShortener.Auth.Services.Interfaces;
+using UrlShortener.ServiceDefaults.Contracts;
 
 namespace UrlShortener.Auth.Features.RegisterUser;
 
+public record RegisterUserRequest(string Name, string Email, string Password);
 public class RegisterUserEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
@@ -14,7 +15,7 @@ public class RegisterUserEndpoint : IEndpoint
         async Task<
                 Results<Created<Result<string>>,
                 BadRequest<Result<string>>,
-                Conflict<Result<string>>>>(
+                Conflict<Result<string>>>> (
             RegisterUserRequest request,
             IAuthService authService,
             CancellationToken cancellationToken) =>
@@ -23,9 +24,9 @@ public class RegisterUserEndpoint : IEndpoint
 
             // No Location target yet: there is no GET-by-id user resource or
             // /login endpoint to point to. Add one once either exists.
-            if(result.IsSuccess) return TypedResults.Created((string?)null, result);
+            if (result.IsSuccess) return TypedResults.Created((string?)null, result);
 
-            if(result.Errors.Any(e => e.Code == ErrorCodes.UserRegistry.USER_ALREADY_EXISTING))
+            if (result.Errors.Any(e => e.Code == UserRegistrerErrors.USER_ALREADY_EXISTING))
                 return TypedResults.Conflict(result);
 
             return TypedResults.BadRequest(result);

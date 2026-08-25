@@ -43,21 +43,21 @@ Success:  201 Created
 {
   "errors": [],
   "isSuccess": true,
-  "data": {
-    "email": "..."
-  }
+  "data": "user@example.com"
 }
 ```
 
 Errors:
 
-404 Bad Request
+400 Bad Request — one entry per violated password rule (minimum/maximum length,
+lowercase, uppercase, numeric, special character), plus `EMAIL_REQUIRED` /
+`INVALID_EMAIL` / `NAME_REQUIRED` / `PASSWORD_REQUIRED` for missing fields.
 ```json
 {
   "errors": [
     {
-        "code": "INSECURE_PASSWORD",
-        "description": "The password must have at least an uppercase and lowercase character, numbers, special characters and 8 character length."
+        "code": "PASSWORD_MINIMUM_LENGTH_NOT_MET",
+        "description": "The password must have at least 8 characters."
     }
   ],
   "isSuccess": false,
@@ -70,13 +70,8 @@ Errors:
 {
   "errors": [
     {
-        "code": "USERNAME_ALREADY_EXISTS",
-        "description": "The username {user} already exists.",
-        "value": "user"
-    },
-    {
-        "code": "USER_EMAIL_ALREADY_EXISTS",
-        "description": "The email {user} already exists.",
+        "code": "USER_ALREADY_EXISTING",
+        "description": "Email already exists.",
         "value": "user@example.com"
     }
   ],
@@ -110,74 +105,45 @@ Success:
     "accessToken": "...",
     "refreshToken": {
       "token": "...",
-      "expiresIn": "...",
-      "createdAt" "..."
+      "expiresIn": 2592000,
+      "createdAt": "..."
     },
     "tokenType": "Bearer",
-    "expiresIn": 3600
+    "expiresIn": 1800
   }
 }
 ```
 
+`expiresIn` at the top level is the access token's lifetime in seconds
+(`Jwt:AccessTokenLifetimeMinutes` × 60 — 1800 for the current 30-minute default).
+`refreshToken.expiresIn` is the refresh token's lifetime in seconds
+(`Jwt:RefreshTokenLifetimeDays` × 86400).
+
 Errors:
 
-401 Unauthorized
+400 Bad Request
 ```json
 {
   "errors": [
     {
-        "code": "INVALID_CREDENTIALS",
-        "description": "Your credentials are invalid.",
-        "value": "user"
+        "code": "INVALID_EMAIL",
+        "description": "The email provided is not a valid email address."
     }
   ],
   "isSuccess": false,
   "data": null
 }
 ```
+
+401 Unauthorized — no response body. Returned for both an unknown email and a
+correct-email-wrong-password attempt, so the response never discloses which
+emails exist. `INVALID_CREDENTIALS` is the internal error code recorded in
+traces/metrics for this outcome but is not part of the wire response.
 
 POST /api/v1/auth/refresh
-Content-Type: application/json
 
-Requests:
-
-```json
-{
-    "refreshToken": "..."
-}
-```
-
-Responses:
-
-Success:
-
-200 OK
-```json
-{
-  "errors": [],
-  "isSuccess": true,
-  "data": {
-    "accessToken": "...",
-    "refreshToken": "...",
-    "tokenType": "Bearer",
-    "expiresIn": 3600
-  }
-}
-```
-
-Errors:
-
-401 Unauthorized
-```json
-{
-  "errors": [
-    {
-        "code": "INVALID_CREDENTIALS",
-        "description": "The refresh token is invalid.",
-        "value": "user"
-    }
-  ],
-  "isSuccess": false,
-  "data": null
-}
-```
+**Not yet implemented.** `RefreshToken.IsRevoked` and the access token's `jti`
+claim exist as groundwork for it, but no route exists yet. When it lands, its
+response `refreshToken` must use the same `{token, expiresIn, createdAt}` shape
+as `/login`'s, not a bare string — the two are documented together for that
+reason.

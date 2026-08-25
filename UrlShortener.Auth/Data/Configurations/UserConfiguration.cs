@@ -19,7 +19,7 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
 
         builder.HasIndex(u => u.Email);
 
-        builder.Property(u => u.Name)   
+        builder.Property(u => u.Name)
             .IsRequired()
             .HasMaxLength(200)
             .HasColumnName("name");
